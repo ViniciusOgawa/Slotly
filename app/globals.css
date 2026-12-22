@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Paleta e fonte definidas no Figma (página "Assets"). */
+@theme inline {
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+
+  --color-background: #141518;
+  --color-card: #1a1b1f;
+  --color-border: #26272b;
+  --color-secondary: #26272b;
+  --color-foreground: #ffffff;
+  --color-muted: #838896;
+  --color-subtle: #4e525b;
+  --color-primary: #8162ff;
+  --color-primary-dark: #221c3d;
+  --color-danger: #ef4444;
+  --color-danger-dark: #2f1f1f;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-primary outline-2 outline-offset-2;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 1184px de conteúdo no desktop, 20px de margem no celular. */
+@utility container-page {
+  @apply mx-auto w-full max-w-[1248px] px-5 lg:px-8;
+}
