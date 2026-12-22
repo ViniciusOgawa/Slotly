@@ -29,6 +29,7 @@ export function ServiceList({
               <BookingSheet
                 barbershop={{ slug, name }}
                 service={{
+                  id: service.id,
                   name: service.name,
                   priceInCents: service.priceInCents,
                 }}

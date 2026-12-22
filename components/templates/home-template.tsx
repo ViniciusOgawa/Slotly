@@ -1,5 +1,7 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { CategoryChips } from "@/components/molecules/category-chips";
+import { Greeting } from "@/components/molecules/greeting";
 import { PromoBanner } from "@/components/molecules/promo-banner";
 import { SearchForm } from "@/components/molecules/search-form";
 import { Header } from "@/components/organisms/header";
@@ -38,7 +40,9 @@ export function HomeTemplate({
             <div className="flex min-w-0 flex-col gap-6 lg:gap-12">
               <div>
                 <h1 className="text-xl lg:text-2xl">
-                  Olá, <strong className="font-bold">Faça seu login!</strong>
+                  <Suspense fallback="Olá!">
+                  <Greeting />
+                </Suspense>
                 </h1>
                 <p className="min-h-5 text-sm">{today}</p>
               </div>

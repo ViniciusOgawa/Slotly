@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   // Não gerar arquivos de instrução para ferramentas automáticas.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  images: {
+    // Fotos de perfil do Google.
+    remotePatterns: [new URL("https://lh3.googleusercontent.com/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {

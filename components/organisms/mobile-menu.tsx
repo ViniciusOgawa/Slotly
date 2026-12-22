@@ -1,13 +1,17 @@
 "use client";
 
-import { CalendarDays, House, LogIn, Menu } from "lucide-react";
+import { CalendarDays, House, LogIn, LogOut, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { Avatar } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
 import { CategoryIcon } from "@/components/atoms/category-icon";
 import { Sheet, SheetClose } from "@/components/molecules/sheet";
+import { LoginModal } from "@/components/organisms/login-modal";
+import { LogoutModal } from "@/components/organisms/logout-modal";
 import { categories, categoryHref } from "@/lib/categories";
+import { useUser } from "@/lib/user-context";
 import { cn } from "@/lib/utils";
 
 const itemClass =
@@ -36,6 +40,57 @@ function MainLinks() {
   });
 }
 
+function Account() {
+  const user = useUser();
+  if (!user) {
+    return (
+      <>
+        <p className="text-lg font-bold">Olá. Faça seu login!</p>
+        <LoginModal
+          trigger={
+            <Button size="icon" aria-label="Fazer login">
+              <LogIn aria-hidden />
+            </Button>
+          }
+        />
+      </>
+    );
+  }
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <Avatar
+        name={user.name}
+        image={user.image}
+        className="border-primary size-12 border-2"
+      />
+      <div className="min-w-0">
+        <p className="truncate font-bold">{user.name}</p>
+        <p className="truncate text-xs">{user.email}</p>
+      </div>
+    </div>
+  );
+}
+
+function LogoutItem() {
+  const user = useUser();
+  if (!user) return null;
+  return (
+    <div className="border-border border-t py-6">
+      <LogoutModal
+        trigger={
+          <button
+            type="button"
+            className={cn(itemClass, "w-full cursor-pointer")}
+          >
+            <LogOut aria-hidden />
+            Sair da conta
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
 export function MobileMenu({
   variant = "ghost",
 }: {
@@ -58,14 +113,9 @@ export function MobileMenu({
     >
       <div className="px-5">
         <div className="border-border flex items-center justify-between border-b py-6">
-          <p className="text-lg font-bold">Olá. Faça seu login!</p>
-          <SheetClose asChild>
-            <Button size="icon" asChild>
-              <Link href="/entrar" aria-label="Fazer login">
-                <LogIn aria-hidden />
-              </Link>
-            </Button>
-          </SheetClose>
+          <Suspense>
+            <Account />
+          </Suspense>
         </div>
 
         <nav aria-label="Menu">
@@ -85,6 +135,9 @@ export function MobileMenu({
             ))}
           </div>
         </nav>
+        <Suspense>
+          <LogoutItem />
+        </Suspense>
       </div>
     </Sheet>
   );

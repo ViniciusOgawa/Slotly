@@ -18,6 +18,21 @@ Você precisa do Node.js 22 ou mais recente e do Docker Desktop aberto.
 
 O banco local usa a porta **5433**, para não conflitar com um PostgreSQL já instalado na porta 5432.
 
+## Login com Google
+
+Sem estas chaves o site funciona, mas ninguém consegue entrar nem reservar.
+
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e crie um projeto.
+2. Configure a **tela de consentimento OAuth**: público externo, nome do site e e-mail de contato.
+3. Enquanto o app estiver em modo de teste, adicione os e-mails que poderão entrar como **usuários de teste**.
+4. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo **Aplicativo da Web**.
+5. Em **URIs de redirecionamento autorizados**, adicione `http://localhost:3000/api/auth/callback/google`
+6. Copie o ID e a chave secreta para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no arquivo `.env`.
+7. Se `NEXTAUTH_SECRET` estiver vazio, gere um valor com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
+8. Reinicie o `npm run dev`.
+
+Nunca envie o `.env` para o GitHub nem compartilhe a chave secreta.
+
 ## Arquitetura do frontend
 
 Os componentes seguem o **Atomic Design**, do menor para o maior:
@@ -30,7 +45,7 @@ Os componentes seguem o **Atomic Design**, do menor para o maior:
 | Templates | `components/templates` | a estrutura da tela, sem buscar dados | `home-template` |
 | Páginas | `app` | buscam os dados e preenchem o template | `app/page.tsx` |
 
-Cada nível pode usar componentes do próprio nível ou dos níveis abaixo, nunca dos de cima. O `npm run lint` acusa erro se essa regra for quebrada.
+Cada nível pode usar componentes do próprio nível ou dos níveis abaixo, nunca dos de cima. A exceção são as ações do servidor (`app/actions`), que os organismos podem chamar. O `npm run lint` acusa erro se essa regra for quebrada.
 
 ## Comandos
 
@@ -48,8 +63,9 @@ Cada nível pode usar componentes do próprio nível ou dos níveis abaixo, nunc
 
 1. Envie o repositório para o GitHub.
 2. Crie um banco PostgreSQL no Neon e copie a URL de conexão.
-3. Importe o repositório na Vercel e cadastre a variável `DATABASE_URL` com essa URL.
+3. Importe o repositório na Vercel e cadastre as variáveis: `DATABASE_URL` (essa URL), `NEXTAUTH_SECRET` (gere um valor novo), `NEXTAUTH_URL` (o endereço do site), `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
 4. Aplique as migrações no banco de produção: rode `npm run db:deploy` com `DATABASE_URL` apontando para ele.
-5. Faça o deploy.
+5. No Google Cloud, adicione o redirecionamento `https://SEU-DOMINIO/api/auth/callback/google`.
+6. Faça o deploy.
 
 Repita o passo 4 sempre que houver uma migração nova. O `db:seed` cria barbearias e clientes fictícios: não o use em um banco com dados reais.

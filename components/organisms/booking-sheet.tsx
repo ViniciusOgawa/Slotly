@@ -1,17 +1,22 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Check } from "lucide-react";
+import { Suspense, useRef, useState, useTransition } from "react";
+import { createBooking } from "@/app/actions/create-booking";
 import { Button } from "@/components/atoms/button";
 import { TimeChip } from "@/components/atoms/time-chip";
 import { BookingSummary } from "@/components/molecules/booking-summary";
 import { Calendar } from "@/components/molecules/calendar";
+import { Modal, ModalClose } from "@/components/molecules/modal";
 import { Sheet } from "@/components/molecules/sheet";
+import { LoginModal } from "@/components/organisms/login-modal";
 import { addDays, BOOKING_WINDOW_DAYS, weekdayOf } from "@/lib/schedule";
+import { useUser } from "@/lib/user-context";
 import { formatDay, formatPrice } from "@/lib/utils";
 
 type BookingProps = {
   barbershop: { slug: string; name: string };
-  service: { name: string; priceInCents: number };
+  service: { id: string; name: string; priceInCents: number };
   /** Hoje em São Paulo, no formato "AAAA-MM-DD". */
   today: string;
   /** Dias da semana em que a barbearia abre (0 = domingo). */
@@ -22,6 +27,12 @@ type Times =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; times: string[] };
+
+const errorMessages = {
+  login: "Sua sessão expirou. Entre na conta de novo para reservar.",
+  unavailable: "Esse horário acabou de ser ocupado. Escolha outro.",
+  invalid: "Não foi possível fazer essa reserva. Atualize a página.",
+};
 
 async function fetchTimes(slug: string, date: string): Promise<string[]> {
   const response = await fetch(
@@ -37,18 +48,20 @@ function BookingForm({
   service,
   today,
   openWeekdays,
-}: BookingProps) {
+  onBooked,
+}: BookingProps & { onBooked: () => void }) {
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
   const [times, setTimes] = useState<Times>({ status: "loading" });
-  const [needsLogin, setNeedsLogin] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, startSaving] = useTransition();
   const lastRequest = useRef(0);
 
   async function selectDate(newDate: string) {
     const request = ++lastRequest.current;
     setDate(newDate);
     setTime(null);
-    setNeedsLogin(false);
+    setError(null);
     setTimes({ status: "loading" });
     let result: Times;
     try {
@@ -61,6 +74,25 @@ function BookingForm({
     }
     // Ignora respostas de um dia que já não é o escolhido.
     if (request === lastRequest.current) setTimes(result);
+  }
+
+  function confirm() {
+    if (!date || !time) return;
+    setError(null);
+    startSaving(async () => {
+      try {
+        const result = await createBooking({
+          serviceId: service.id,
+          date,
+          time,
+        });
+        if (result.ok) return onBooked();
+        if (result.reason === "unavailable") await selectDate(date);
+        setError(errorMessages[result.reason]);
+      } catch {
+        setError("Não foi possível salvar a reserva. Tente de novo.");
+      }
+    });
   }
 
   return (
@@ -126,17 +158,15 @@ function BookingForm({
           />
         )}
         <div className="mt-auto">
-          {/* TODO: gravar a reserva quando o login estiver pronto. */}
           <Button
             className="w-full"
-            disabled={!time}
-            onClick={() => setNeedsLogin(true)}
+            disabled={!time || isSaving}
+            onClick={confirm}
           >
-            Confirmar
+            {isSaving ? "Confirmando…" : "Confirmar"}
           </Button>
-          <p role="status" className="text-muted mt-3 text-sm">
-            {needsLogin &&
-              "Sua reserva ainda não foi feita: é preciso entrar na conta, e o login está em construção."}
+          <p role="alert" className="text-danger mt-3 text-sm">
+            {error}
           </p>
         </div>
       </div>
@@ -144,20 +174,66 @@ function BookingForm({
   );
 }
 
+function BookingAction(props: BookingProps) {
+  const user = useUser();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isBooked, setIsBooked] = useState(false);
+
+  const trigger = (
+    <Button variant="secondary" aria-label={`Reservar ${props.service.name}`}>
+      Reservar
+    </Button>
+  );
+  if (!user) return <LoginModal trigger={trigger} />;
+
+  return (
+    <>
+      <Sheet
+        title="Fazer Reserva"
+        trigger={trigger}
+        open={isOpen}
+        onOpenChange={setIsOpen}
+      >
+        <BookingForm
+          {...props}
+          onBooked={() => {
+            setIsOpen(false);
+            setIsBooked(true);
+          }}
+        />
+      </Sheet>
+      <Modal
+        title="Reserva Efetuada!"
+        description="Sua reserva foi agendada com sucesso."
+        icon={
+          <span className="bg-primary text-background mx-auto mb-6 flex size-[72px] items-center justify-center rounded-full">
+            <Check className="size-8" strokeWidth={4} aria-hidden />
+          </span>
+        }
+        open={isBooked}
+        onOpenChange={setIsBooked}
+      >
+        <ModalClose asChild>
+          <Button variant="secondary" className="flex-1">
+            Fechar
+          </Button>
+        </ModalClose>
+      </Modal>
+    </>
+  );
+}
+
+/** Botão "Reservar": abre a reserva ou, sem login, a janela de login. */
 export function BookingSheet(props: BookingProps) {
   return (
-    <Sheet
-      title="Fazer Reserva"
-      trigger={
-        <Button
-          variant="secondary"
-          aria-label={`Reservar ${props.service.name}`}
-        >
+    <Suspense
+      fallback={
+        <Button variant="secondary" disabled>
           Reservar
         </Button>
       }
     >
-      <BookingForm {...props} />
-    </Sheet>
+      <BookingAction {...props} />
+    </Suspense>
   );
 }

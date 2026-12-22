@@ -15,6 +15,9 @@ const atomicDesignRules = levels.map((level, index) => ({
             group: [
               ...levels.slice(index + 1).map((l) => `**/${l}/**`),
               "@/app/**",
+              // As ações do servidor (app/actions) são a única exceção.
+              "!@/app/actions",
+              "!@/app/actions/**",
             ],
             message: `Componentes de "${level}" só podem usar níveis abaixo deles (veja o README).`,
           },

@@ -1,9 +1,12 @@
-import { CalendarDays, CircleUserRound } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Button } from "@/components/atoms/button";
 import { Logo } from "@/components/atoms/logo";
+import { Skeleton } from "@/components/atoms/skeleton";
 import { SearchForm } from "@/components/molecules/search-form";
 import { MobileMenu } from "@/components/organisms/mobile-menu";
+import { UserNav } from "@/components/organisms/user-nav";
 import { cn } from "@/lib/utils";
 
 export function Header({
@@ -30,12 +33,9 @@ export function Header({
               Agendamentos
             </Link>
           </Button>
-          <Button asChild>
-            <Link href="/entrar">
-              <CircleUserRound aria-hidden />
-              Perfil
-            </Link>
-          </Button>
+          <Suspense fallback={<Skeleton className="h-9 w-24 rounded-lg" />}>
+            <UserNav />
+          </Suspense>
         </nav>
         <MobileMenu />
       </div>

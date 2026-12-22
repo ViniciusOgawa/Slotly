@@ -11,16 +11,20 @@ export const SheetClose = Dialog.Close;
 export function Sheet({
   title,
   trigger,
+  open,
+  onOpenChange,
   children,
   className,
 }: {
   title: string;
   trigger: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay
