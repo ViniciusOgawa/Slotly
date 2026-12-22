@@ -4,6 +4,7 @@ import { BarbershopMap } from "@/components/molecules/barbershop-map";
 import { BookingSummary } from "@/components/molecules/booking-summary";
 import { PhoneItem } from "@/components/molecules/phone-item";
 import { CancelBookingModal } from "@/components/organisms/cancel-booking-modal";
+import { ReviewModal } from "@/components/organisms/review-modal";
 import type { BookingItem } from "@/lib/bookings";
 import { formatDay, formatPrice } from "@/lib/utils";
 
@@ -11,13 +12,15 @@ export function BookingDetails({
   booking,
   backButton,
   onCancelled,
+  onReviewed,
 }: {
   booking: BookingItem;
   /** Botão "Voltar", usado quando os detalhes abrem em um painel. */
   backButton?: React.ReactNode;
   onCancelled: () => void;
+  onReviewed: () => void;
 }) {
-  const { id, status, service, barbershop, date, time } = booking;
+  const { id, status, service, barbershop, date, time, myRating } = booking;
   return (
     <div className="flex flex-1 flex-col gap-6 p-5">
       <BarbershopMap barbershop={barbershop} />
@@ -42,6 +45,19 @@ export function BookingDetails({
       </div>
       <div className="order-2 mt-auto flex gap-3 *:flex-1 empty:hidden">
         {backButton}
+        {status === "finished" && (
+          <ReviewModal
+            bookingId={id}
+            barbershopName={barbershop.name}
+            currentRating={myRating}
+            onReviewed={onReviewed}
+            trigger={
+              <Button>
+                {myRating === null ? "Avaliar" : "Alterar avaliação"}
+              </Button>
+            }
+          />
+        )}
         {status === "confirmed" && (
           <CancelBookingModal
             bookingId={id}

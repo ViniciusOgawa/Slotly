@@ -4,32 +4,39 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { dateInSaoPaulo, timeInSaoPaulo } from "@/lib/schedule";
 
-const bookingSelect = {
-  id: true,
-  startsAt: true,
-  service: {
-    select: {
-      name: true,
-      priceInCents: true,
-      barbershop: {
-        select: {
-          name: true,
-          address: true,
-          description: true,
-          phones: true,
-          imageUrl: true,
+const bookingSelect = (userId: string) =>
+  ({
+    id: true,
+    startsAt: true,
+    service: {
+      select: {
+        name: true,
+        priceInCents: true,
+        barbershop: {
+          select: {
+            name: true,
+            address: true,
+            description: true,
+            phones: true,
+            imageUrl: true,
+            reviews: { where: { userId }, select: { rating: true } },
+          },
         },
       },
     },
-  },
-} satisfies Prisma.BookingSelect;
+  }) satisfies Prisma.BookingSelect;
 
-type BookingRow = Prisma.BookingGetPayload<{ select: typeof bookingSelect }>;
+type BookingRow = Prisma.BookingGetPayload<{
+  select: ReturnType<typeof bookingSelect>;
+}>;
 
 export type BookingItem = ReturnType<typeof toItem>;
 
 function toItem(row: BookingRow, status: "confirmed" | "finished") {
-  const { barbershop, ...service } = row.service;
+  const {
+    barbershop: { reviews, ...barbershop },
+    ...service
+  } = row.service;
   return {
     id: row.id,
     status,
@@ -37,6 +44,8 @@ function toItem(row: BookingRow, status: "confirmed" | "finished") {
     time: timeInSaoPaulo(row.startsAt),
     service,
     barbershop,
+    /** Nota que o cliente já deu para a barbearia. */
+    myRating: reviews[0]?.rating ?? null,
   };
 }
 
@@ -47,7 +56,7 @@ export async function getConfirmedBookings(userId: string, limit?: number) {
     where: { userId, cancelledAt: null, startsAt: { gt: new Date() } },
     orderBy: { startsAt: "asc" },
     take: limit,
-    select: bookingSelect,
+    select: bookingSelect(userId),
   });
   return rows.map((row) => toItem(row, "confirmed"));
 }
@@ -59,7 +68,7 @@ export async function getFinishedBookings(userId: string) {
     where: { userId, cancelledAt: null, startsAt: { lte: new Date() } },
     orderBy: { startsAt: "desc" },
     take: 50,
-    select: bookingSelect,
+    select: bookingSelect(userId),
   });
   return rows.map((row) => toItem(row, "finished"));
 }

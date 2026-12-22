@@ -1,14 +1,13 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { Suspense, useRef, useState, useTransition } from "react";
 import { createBooking } from "@/app/actions/create-booking";
 import { Button } from "@/components/atoms/button";
 import { TimeChip } from "@/components/atoms/time-chip";
 import { BookingSummary } from "@/components/molecules/booking-summary";
 import { Calendar } from "@/components/molecules/calendar";
-import { Modal, ModalClose } from "@/components/molecules/modal";
 import { Sheet } from "@/components/molecules/sheet";
+import { SuccessModal } from "@/components/molecules/success-modal";
 import { LoginModal } from "@/components/organisms/login-modal";
 import { addDays, BOOKING_WINDOW_DAYS, weekdayOf } from "@/lib/schedule";
 import { useUser } from "@/lib/user-context";
@@ -202,23 +201,12 @@ function BookingAction(props: BookingProps) {
           }}
         />
       </Sheet>
-      <Modal
+      <SuccessModal
         title="Reserva Efetuada!"
         description="Sua reserva foi agendada com sucesso."
-        icon={
-          <span className="bg-primary text-background mx-auto mb-6 flex size-[72px] items-center justify-center rounded-full">
-            <Check className="size-8" strokeWidth={4} aria-hidden />
-          </span>
-        }
         open={isBooked}
         onOpenChange={setIsBooked}
-      >
-        <ModalClose asChild>
-          <Button variant="secondary" className="flex-1">
-            Fechar
-          </Button>
-        </ModalClose>
-      </Modal>
+      />
     </>
   );
 }

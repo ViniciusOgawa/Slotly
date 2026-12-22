@@ -6,6 +6,7 @@ import { Button } from "@/components/atoms/button";
 import { SectionTitle } from "@/components/atoms/section-title";
 import { BookingCard } from "@/components/molecules/booking-card";
 import { Sheet, SheetClose } from "@/components/molecules/sheet";
+import { SuccessModal } from "@/components/molecules/success-modal";
 import { BookingDetails } from "@/components/organisms/booking-details";
 import type { BookingItem } from "@/lib/bookings";
 
@@ -19,6 +20,7 @@ export function BookingList({
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isReviewed, setIsReviewed] = useState(false);
   const lastCard = useRef<HTMLButtonElement>(null);
 
   const bookings = [...confirmed, ...finished];
@@ -82,6 +84,7 @@ export function BookingList({
           key={selected.id}
           booking={selected}
           onCancelled={() => setSelectedId(null)}
+          onReviewed={() => setIsReviewed(true)}
         />
       </aside>
       <Sheet
@@ -95,6 +98,10 @@ export function BookingList({
           key={selected.id}
           booking={selected}
           onCancelled={() => setIsSheetOpen(false)}
+          onReviewed={() => {
+            setIsSheetOpen(false);
+            setIsReviewed(true);
+          }}
           backButton={
             <SheetClose asChild>
               <Button variant="secondary">Voltar</Button>
@@ -102,6 +109,12 @@ export function BookingList({
           }
         />
       </Sheet>
+      <SuccessModal
+        title="Avaliação Efetuada"
+        description="Sua avaliação foi efetuada com sucesso."
+        open={isReviewed}
+        onOpenChange={setIsReviewed}
+      />
     </div>
   );
 }
