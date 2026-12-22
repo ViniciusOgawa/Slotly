@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { connection } from "next/server";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { ServiceCategory } from "@/lib/generated/prisma/enums";
@@ -86,3 +87,45 @@ export async function searchBarbershops(filters: {
     }),
   );
 }
+
+export type BarbershopDetails = NonNullable<
+  Awaited<ReturnType<typeof getBarbershop>>
+>;
+
+export const getBarbershop = cache(async (slug: string) => {
+  await connection();
+  const prisma = getPrisma();
+  const barbershop = await prisma.barbershop.findUnique({
+    where: { slug },
+    select: {
+      ...summarySelect,
+      description: true,
+      phones: true,
+      openingHours: {
+        select: { weekday: true, opensAt: true, closesAt: true },
+      },
+      services: {
+        orderBy: { category: "asc" },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          category: true,
+          priceInCents: true,
+        },
+      },
+    },
+  });
+  if (!barbershop) return null;
+
+  const reviews = await prisma.review.aggregate({
+    where: { barbershopId: barbershop.id },
+    _avg: { rating: true },
+    _count: true,
+  });
+  return {
+    ...barbershop,
+    rating: reviews._avg.rating,
+    reviewCount: reviews._count,
+  };
+});

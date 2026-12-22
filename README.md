@@ -38,6 +38,7 @@ Cada nível pode usar componentes do próprio nível ou dos níveis abaixo, nunc
 |---|---|
 | `npm run dev` | inicia o site em modo de desenvolvimento |
 | `npm run build` | gera a versão de produção |
+| `npm test` | testa as regras de agenda |
 | `npm run lint` / `npm run typecheck` | verificam o código |
 | `npm run db:migrate` | cria uma migração após mudar o `schema.prisma` |
 | `npm run db:deploy` | aplica as migrações existentes |

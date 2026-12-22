@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
-import { Footer } from "@/components/organisms/footer";
-import { Header } from "@/components/organisms/header";
 import { siteName } from "@/lib/site";
 import "./globals.css";
 
@@ -19,11 +17,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" className={nunito.variable}>
-      <body className="flex min-h-dvh flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

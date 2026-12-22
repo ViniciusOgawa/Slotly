@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatRating } from "@/lib/utils";
 
 export function RatingBadge({
   rating,
@@ -17,7 +17,7 @@ export function RatingBadge({
     >
       <Star className="fill-primary text-primary size-3" aria-hidden />
       <span className="sr-only">Nota </span>
-      {rating.toFixed(1).replace(".", ",")}
+      {formatRating(rating)}
     </p>
   );
 }

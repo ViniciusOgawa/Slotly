@@ -1,12 +1,12 @@
 "use client";
 
-import { CalendarDays, House, LogIn, Menu, X } from "lucide-react";
+import { CalendarDays, House, LogIn, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dialog } from "radix-ui";
 import { Suspense } from "react";
-import { CategoryIcon } from "@/components/atoms/category-icon";
 import { Button } from "@/components/atoms/button";
+import { CategoryIcon } from "@/components/atoms/category-icon";
+import { Sheet, SheetClose } from "@/components/molecules/sheet";
 import { categories, categoryHref } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ function MainLinks() {
   return links.map(({ href, label, icon: Icon }) => {
     const active = pathname === href;
     return (
-      <Dialog.Close key={href} asChild>
+      <SheetClose key={href} asChild>
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
@@ -31,69 +31,61 @@ function MainLinks() {
           <Icon aria-hidden />
           {label}
         </Link>
-      </Dialog.Close>
+      </SheetClose>
     );
   });
 }
 
-export function MobileMenu() {
+export function MobileMenu({
+  variant = "ghost",
+}: {
+  variant?: "ghost" | "outline";
+}) {
   return (
-    <Dialog.Root>
-      <Dialog.Trigger asChild>
+    <Sheet
+      title="Menu"
+      className="lg:hidden"
+      trigger={
         <Button
-          variant="ghost"
+          variant={variant}
           size="icon"
           aria-label="Abrir menu"
           className="lg:hidden [&_svg]:size-5"
         >
           <Menu aria-hidden />
         </Button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/70 lg:hidden" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          className="bg-background fixed inset-y-0 right-0 z-50 w-[90%] max-w-sm overflow-y-auto p-5 transition-transform duration-200 lg:hidden starting:translate-x-full"
-        >
-          <div className="flex h-12 items-center justify-between">
-            <Dialog.Title className="text-lg font-bold">Menu</Dialog.Title>
-            <Dialog.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Fechar menu">
-                <X aria-hidden className="size-5!" />
-              </Button>
-            </Dialog.Close>
-          </div>
+      }
+    >
+      <div className="px-5">
+        <div className="border-border flex items-center justify-between border-b py-6">
+          <p className="text-lg font-bold">Olá. Faça seu login!</p>
+          <SheetClose asChild>
+            <Button size="icon" asChild>
+              <Link href="/entrar" aria-label="Fazer login">
+                <LogIn aria-hidden />
+              </Link>
+            </Button>
+          </SheetClose>
+        </div>
 
-          <div className="border-border flex items-center justify-between border-b py-6">
-            <p className="text-lg font-bold">Olá. Faça seu login!</p>
-            <Dialog.Close asChild>
-              <Button size="icon" asChild>
-                <Link href="/entrar" aria-label="Fazer login">
-                  <LogIn aria-hidden />
+        <nav aria-label="Menu">
+          <div className="border-border flex flex-col gap-1 border-b py-6">
+            <Suspense>
+              <MainLinks />
+            </Suspense>
+          </div>
+          <div className="flex flex-col gap-1 py-6">
+            {categories.map(({ slug, label }) => (
+              <SheetClose key={slug} asChild>
+                <Link href={categoryHref(slug)} className={itemClass}>
+                  <CategoryIcon category={slug} />
+                  {label}
                 </Link>
-              </Button>
-            </Dialog.Close>
+              </SheetClose>
+            ))}
           </div>
-
-          <nav aria-label="Menu">
-            <div className="border-border flex flex-col gap-1 border-b py-6">
-              <Suspense>
-                <MainLinks />
-              </Suspense>
-            </div>
-            <div className="flex flex-col gap-1 py-6">
-              {categories.map(({ slug, label }) => (
-                <Dialog.Close key={slug} asChild>
-                  <Link href={categoryHref(slug)} className={itemClass}>
-                    <CategoryIcon category={slug} />
-                    {label}
-                  </Link>
-                </Dialog.Close>
-              ))}
-            </div>
-          </nav>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </nav>
+      </div>
+    </Sheet>
   );
 }
