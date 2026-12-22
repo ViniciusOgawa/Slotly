@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  timeInSaoPaulo,
   addMonths,
   availableTimes,
   dateInSaoPaulo,
@@ -83,4 +84,11 @@ test("monta o calendário do mês", () => {
   assert.equal(monthDays("2026-02").length, 28);
   assert.equal(addMonths("2024-12", 1), "2025-01");
   assert.equal(addMonths("2024-01", -1), "2023-12");
+});
+
+test("converte o instante de volta para data e hora de São Paulo", () => {
+  const instant = toInstant("2027-01-31", "21:45");
+  assert.equal(instant.toISOString(), "2027-02-01T00:45:00.000Z");
+  assert.equal(dateInSaoPaulo(instant), "2027-01-31");
+  assert.equal(timeInSaoPaulo(instant), "21:45");
 });

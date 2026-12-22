@@ -13,25 +13,33 @@ export function Sheet({
   trigger,
   open,
   onOpenChange,
+  returnFocusTo,
   children,
   className,
 }: {
   title: string;
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Quem recebe o foco ao fechar, quando não há "trigger". */
+  returnFocusTo?: React.RefObject<HTMLElement | null>;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn("fixed inset-0 z-40 bg-black/70", className)}
         />
         <Dialog.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            if (!returnFocusTo) return;
+            event.preventDefault();
+            returnFocusTo.current?.focus();
+          }}
           className={cn(
             "bg-background fixed inset-y-0 right-0 z-50 flex w-[90%] max-w-[370px] flex-col overflow-y-auto transition-transform duration-200 starting:translate-x-full",
             className,

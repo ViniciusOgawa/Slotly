@@ -9,6 +9,7 @@ import { PageTemplate } from "@/components/templates/page-template";
 
 type HomeTemplateProps = {
   today: React.ReactNode;
+  nextBooking: React.ReactNode;
   recommended: React.ReactNode;
   popular: React.ReactNode;
   mostVisited: React.ReactNode;
@@ -16,6 +17,7 @@ type HomeTemplateProps = {
 
 export function HomeTemplate({
   today,
+  nextBooking,
   recommended,
   popular,
   mostVisited,
@@ -41,14 +43,15 @@ export function HomeTemplate({
               <div>
                 <h1 className="text-xl lg:text-2xl">
                   <Suspense fallback="Olá!">
-                  <Greeting />
-                </Suspense>
+                    <Greeting />
+                  </Suspense>
                 </h1>
                 <p className="min-h-5 text-sm">{today}</p>
               </div>
               <SearchForm />
               <CategoryChips className="lg:hidden" />
               <PromoBanner className="lg:hidden" />
+              {nextBooking}
             </div>
             {recommended}
           </div>

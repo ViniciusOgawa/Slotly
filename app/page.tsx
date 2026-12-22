@@ -4,18 +4,28 @@ import {
   BarbershopSection,
   BarbershopSectionSkeleton,
 } from "@/components/organisms/barbershop-section";
+import { NextBooking } from "@/components/organisms/next-booking";
 import { HomeTemplate } from "@/components/templates/home-template";
+import { getCurrentUser } from "@/lib/auth";
 import {
   type BarbershopSummary,
   getMostVisited,
   getPopular,
   getRecommended,
 } from "@/lib/barbershops";
+import { getConfirmedBookings } from "@/lib/bookings";
 import { formatToday } from "@/lib/utils";
 
 async function Today() {
   await connection();
   return formatToday(new Date());
+}
+
+async function UserNextBooking() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const [booking] = await getConfirmedBookings(user.id, 1);
+  return booking ? <NextBooking booking={booking} /> : null;
 }
 
 type SectionProps = {
@@ -45,6 +55,11 @@ export default function HomePage() {
       today={
         <Suspense>
           <Today />
+        </Suspense>
+      }
+      nextBooking={
+        <Suspense>
+          <UserNextBooking />
         </Suspense>
       }
       recommended={

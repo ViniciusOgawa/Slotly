@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { getAvailableTimes } from "@/lib/availability";
 import { Prisma } from "@/lib/generated/prisma/client";
@@ -30,7 +31,7 @@ export async function createBooking(input: {
   }
 
   try {
-    return await getPrisma().$transaction(async (tx): Promise<Result> => {
+    const result = await getPrisma().$transaction(async (tx): Promise<Result> => {
       const service = await tx.service.findUnique({
         where: { id: serviceId },
         select: { barbershop: { select: { slug: true } } },
@@ -50,6 +51,11 @@ export async function createBooking(input: {
       });
       return { ok: true };
     });
+    if (result.ok) {
+      revalidatePath("/agendamentos");
+      revalidatePath("/");
+    }
+    return result;
   } catch (error) {
     // Sessão de um usuário que já não existe no banco.
     if (

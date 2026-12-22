@@ -32,6 +32,12 @@ export function dateInSaoPaulo(instant: Date) {
     .slice(0, 10);
 }
 
+export function timeInSaoPaulo(instant: Date) {
+  return new Date(instant.getTime() - 3 * 60 * MINUTE)
+    .toISOString()
+    .slice(11, 16);
+}
+
 export function toInstant(date: string, time: string) {
   return new Date(`${date}T${time}:00${UTC_OFFSET}`);
 }

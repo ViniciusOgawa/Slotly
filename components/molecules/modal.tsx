@@ -33,7 +33,7 @@ export function Modal({
           <Dialog.Description className="text-muted mt-2 text-sm">
             {description}
           </Dialog.Description>
-          <div className="mt-5 flex gap-3">{children}</div>
+          <div className="mt-5 flex flex-wrap gap-3">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
