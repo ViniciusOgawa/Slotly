@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BarbershopCard } from "@/components/barbershop-card";
-import { SearchForm } from "@/components/search-form";
+import { BarbershopGrid } from "@/components/organisms/barbershop-grid";
+import { SearchTemplate } from "@/components/templates/search-template";
 import { searchBarbershops } from "@/lib/barbershops";
 import { categories } from "@/lib/categories";
 
@@ -28,19 +28,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
       <h1 className="mb-4 text-xl font-bold">
         {term ? `Resultados para “${term}”` : "Todas as barbearias"}
       </h1>
-      {barbershops.length === 0 ? (
-        <p className="text-muted text-sm">
-          Nenhuma barbearia encontrada. Tente outro nome.
-        </p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
-          {barbershops.map((barbershop) => (
-            <li key={barbershop.id}>
-              <BarbershopCard barbershop={barbershop} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <BarbershopGrid barbershops={barbershops} />
     </>
   );
 }
@@ -49,15 +37,12 @@ export default function BarbershopsPage({
   searchParams,
 }: PageProps<"/barbearias">) {
   return (
-    <div className="container-page py-6 lg:py-10">
-      <div className="mb-6 max-w-xl">
-        <SearchForm />
-      </div>
+    <SearchTemplate>
       <Suspense
         fallback={<p className="text-muted text-sm">Buscando barbearias…</p>}
       >
         <Results searchParams={searchParams} />
       </Suspense>
-    </div>
+    </SearchTemplate>
   );
 }

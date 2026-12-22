@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { Suspense } from "react";
-import { CategoryIcon } from "@/components/category-icon";
-import { Button } from "@/components/ui/button";
+import { CategoryIcon } from "@/components/atoms/category-icon";
+import { Button } from "@/components/atoms/button";
 import { categories, categoryHref } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 

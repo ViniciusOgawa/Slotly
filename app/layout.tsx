@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
+import { Footer } from "@/components/organisms/footer";
+import { Header } from "@/components/organisms/header";
 import { siteName } from "@/lib/site";
 import "./globals.css";
 

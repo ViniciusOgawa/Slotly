@@ -1,8 +1,8 @@
 import { CalendarDays, CircleUserRound } from "lucide-react";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
-import { MobileMenu } from "@/components/mobile-menu";
-import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/atoms/logo";
+import { MobileMenu } from "@/components/organisms/mobile-menu";
+import { Button } from "@/components/atoms/button";
 
 export function Header() {
   return (

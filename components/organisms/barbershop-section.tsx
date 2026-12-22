@@ -1,40 +1,27 @@
-import { BarbershopCard } from "@/components/barbershop-card";
-import { Carousel } from "@/components/carousel";
+import { SectionTitle } from "@/components/atoms/section-title";
+import { Skeleton } from "@/components/atoms/skeleton";
+import { BarbershopCard } from "@/components/molecules/barbershop-card";
+import { Carousel } from "@/components/molecules/carousel";
 import type { BarbershopSummary } from "@/lib/barbershops";
 import { cn } from "@/lib/utils";
 
 const itemClass = "w-[167px] shrink-0 snap-start sm:w-[200px] lg:w-[220px]";
 
-function SectionTitle({ title, compact }: { title: string; compact?: boolean }) {
-  return (
-    <h2
-      className={cn(
-        "text-muted mb-3 text-xs font-bold uppercase",
-        !compact &&
-          "lg:text-foreground lg:mb-5 lg:text-xl lg:normal-case",
-      )}
-    >
-      {title}
-    </h2>
-  );
-}
-
 type SectionProps = {
   title: string;
-  /** Mantém o título pequeno também no desktop. */
+  /** Versão com título pequeno, usada no topo da página. */
   compact?: boolean;
 };
 
-export async function BarbershopSection({
+export function BarbershopSection({
   title,
   compact,
-  load,
-}: SectionProps & { load: () => Promise<BarbershopSummary[]> }) {
-  const barbershops = await load();
+  barbershops,
+}: SectionProps & { barbershops: BarbershopSummary[] }) {
   if (barbershops.length === 0) return null;
   return (
     <section aria-label={title} className="min-w-0">
-      <SectionTitle title={title} compact={compact} />
+      <SectionTitle compact={compact}>{title}</SectionTitle>
       <Carousel label={title}>
         {barbershops.map((barbershop) => (
           <li key={barbershop.id} className={itemClass}>
@@ -49,16 +36,10 @@ export async function BarbershopSection({
 export function BarbershopSectionSkeleton({ title, compact }: SectionProps) {
   return (
     <div className="min-w-0" aria-busy>
-      <SectionTitle title={title} compact={compact} />
+      <SectionTitle compact={compact}>{title}</SectionTitle>
       <div className="flex gap-4 overflow-hidden lg:gap-5">
         {Array.from({ length: compact ? 3 : 5 }, (_, i) => (
-          <div
-            key={i}
-            className={cn(
-              itemClass,
-              "bg-card h-[290px] animate-pulse rounded-2xl",
-            )}
-          />
+          <Skeleton key={i} className={cn(itemClass, "h-[290px]")} />
         ))}
       </div>
     </div>

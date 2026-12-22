@@ -1,7 +1,7 @@
-import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/atoms/button";
+import { RatingBadge } from "@/components/atoms/rating-badge";
 import type { BarbershopSummary } from "@/lib/barbershops";
 
 export function BarbershopCard({
@@ -25,11 +25,7 @@ export function BarbershopCard({
           className="object-cover"
         />
         {rating !== null && (
-          <p className="bg-primary-dark/90 absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
-            <Star className="fill-primary text-primary size-3" aria-hidden />
-            <span className="sr-only">Nota </span>
-            {rating.toFixed(1).replace(".", ",")}
-          </p>
+          <RatingBadge rating={rating} className="absolute top-2 left-2" />
         )}
       </div>
       <div className="flex flex-1 flex-col px-2 pt-2 pb-2">

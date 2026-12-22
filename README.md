@@ -18,6 +18,20 @@ Você precisa do Node.js 22 ou mais recente e do Docker Desktop aberto.
 
 O banco local usa a porta **5433**, para não conflitar com um PostgreSQL já instalado na porta 5432.
 
+## Arquitetura do frontend
+
+Os componentes seguem o **Atomic Design**, do menor para o maior:
+
+| Nível | Pasta | O que entra | Exemplos |
+|---|---|---|---|
+| Átomos | `components/atoms` | peças básicas e indivisíveis | `button`, `input`, `rating-badge` |
+| Moléculas | `components/molecules` | átomos combinados com um único propósito | `search-form`, `barbershop-card` |
+| Organismos | `components/organisms` | blocos completos da interface | `header`, `barbershop-section` |
+| Templates | `components/templates` | a estrutura da tela, sem buscar dados | `home-template` |
+| Páginas | `app` | buscam os dados e preenchem o template | `app/page.tsx` |
+
+Cada nível pode usar componentes do próprio nível ou dos níveis abaixo, nunca dos de cima. O `npm run lint` acusa erro se essa regra for quebrada.
+
 ## Comandos
 
 | Comando | O que faz |
